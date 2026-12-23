@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "trocar-senha": "node scripts/trocar-senha.js"
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cpf-cnpj-validator": "^1.0.3",

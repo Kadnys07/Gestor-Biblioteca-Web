@@ -1,3 +1,5 @@
+require('dotenv').config(); // Carrega o .env (só existe em desenvolvimento)
+
 const express = require('express');
 const path = require('path');
 const expressLayouts = require('express-ejs-layouts');
@@ -10,6 +12,13 @@ const bcrypt = require('bcrypt');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// O segredo de sessão vem só do ambiente. Sem ele o servidor não arranca:
+// um valor por defeito no código voltaria a ser público.
+const SESSION_SECRET = process.env.SESSION_SECRET;
+if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
+    throw new Error('Defina SESSION_SECRET (mínimo de 32 caracteres) nas variáveis de ambiente. Veja o .env.example.');
+}
 
 // --- FUNÇÕES AUXILIARES ---
 function calcularIdade(dataNascimento) {
@@ -32,7 +41,7 @@ app.set('layout', 'layout');
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(session({ secret: 'biblioteca-secret', resave: false, saveUninitialized: false }));
+app.use(session({ secret: SESSION_SECRET, resave: false, saveUninitialized: false }));
 
 // Função de formatação de data melhorada para aceitar objetos Date do banco
 // OU strings já no formato YYYY-MM-DD. Garante que o front-end sempre receba DD/MM/YYYY.
